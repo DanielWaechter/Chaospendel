@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de-CH">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f18">
+<meta name="pendel-version" content="offline-12">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Chaospendel · Lichtsteuerung</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e17;color:#f3f6fc;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh;color-scheme:dark}
+main{max-width:510px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));--mint:#85eed4}
+header,.row,summary,.stepper,.level,.segment{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(21px,6vw,26px);letter-spacing:-1px;margin:0;font-weight:660}
+button,input,summary{font:inherit;cursor:pointer;touch-action:manipulation}button{border:0;color:inherit;background:none;padding:0;min-height:44px}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7;flex:none}
+#connect{color:#07241e;background:var(--mint);border-radius:30px;font-size:14px;font-weight:650;padding:0 14px;display:flex;gap:5px;align-items:center}
+#connect.live{background:#1c3132;color:var(--mint)}
+#state,small{font-size:13px;color:#adb9ca}
+#state{margin-top:3px}
+.power{margin-top:18px;background:#121c29;padding:13px 14px;border-radius:17px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #2b3849;margin-top:12px;padding-top:10px}
+.times b{display:block;font-size:17px;color:var(--mint);margin:3px 0;font-variant-numeric:tabular-nums}
+.times>div+div{border-left:1px solid #2b3849;padding-left:12px}
+#forecast{display:block;line-height:1.35;margin-top:5px}
+#history{border-top:1px solid #2b3849;margin-top:10px;color:inherit}
+#history summary{font-size:14px;font-weight:550;gap:6px}
+#rate{margin-left:auto;color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
+#rate.down{color:#ffc581}
+#plot{display:block;width:100%;height:auto;stroke:none;fill:#adb9ca;font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#plot[hidden]{display:none}
+#trendNote{display:block;line-height:1.45}
+#history:not([open]){margin-bottom:-8px}
+.batOption{display:flex;align-items:center;gap:10px;font-size:14px;margin-block:10px}
+#attached{appearance:auto;width:19px;height:19px;flex:none;accent-color:var(--mint)}
+#windowTools{display:flex;gap:6px;margin-bottom:6px}
+#windowTools button{flex:1;background:#202e40;border-radius:10px;font-size:14px}
+#windowTools button[aria-pressed=true]{background:var(--mint);color:#082820}
+#extent{display:block;margin:5px 0;color:var(--mint)}
+.level{justify-content:flex-start;gap:12px}.level b{font-size:20px;font-weight:550;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.segment{width:92px;gap:3px}.segment i{flex:1;height:18px;background:#334052;border-radius:3px}.segment i.lit{background:var(--mint);box-shadow:0 0 8px #71e8ce42}
+.power>div:last-child{text-align:right}#charge{font-size:14px;display:block;margin-bottom:2px}
+.hero{position:relative;text-align:center;padding:8px 0 18px}
+canvas{display:block;width:100%;height:clamp(160px,24dvh,230px);margin:auto}
+.hero small{display:block;letter-spacing:1.7px;text-transform:uppercase;font-weight:600;font-size:12px}
+h2{font-size:27px;margin:4px 0 0;letter-spacing:-.9px}
+#note{font-size:14px;line-height:1.45;background:#222435;padding:12px 14px;margin-top:12px;border-radius:14px;color:#f3dbaf}
+.light{padding:12px 16px 6px;background:#141e2b;border-radius:19px}
+.light+.light{margin-top:8px}
+#timing,#sleepInfo{display:block;padding:0 4px 6px;line-height:1.4}
+label,h3{font-weight:550;font-size:16px;margin:0}output{color:var(--mint);font-variant-numeric:tabular-nums}
+.stepper{gap:7px}.stepper button{width:44px;font-size:24px;flex:none;color:#cee0ee}
+input{margin:0;min-width:0;flex:1;appearance:none;height:44px;background:transparent;--fill:100%}
+input::-webkit-slider-runnable-track{border-radius:10px;height:7px;background:linear-gradient(to right,var(--mint) var(--fill),#344055 var(--fill))}
+input::-webkit-slider-thumb{appearance:none;height:24px;width:24px;margin-top:-8px;background:#fcffff;box-shadow:0 2px 8px #0006;border-radius:50%}
+input::-moz-range-track{background:#344055;height:7px;border-radius:10px}
+input::-moz-range-progress{background:var(--mint);height:7px}
+.grid button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+h3{margin:20px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:16px;padding:0 12px;height:55px;background:#141e2b;font-size:15px;font-weight:500;border:1px solid transparent;position:relative}
+.grid svg{color:var(--c);width:24px;height:24px}
+.grid button[aria-pressed=true]{background:#173133;border-color:#78dac4;color:#bbffed}
+.grid button[aria-pressed=true]:after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+details{margin-top:14px;color:#b4bfd2;font-size:14px;line-height:1.5}
+summary{min-height:44px}summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:20px}details[open] summary:after{content:"−"}a{color:var(--mint)}ol{padding-left:20px;margin:0}li{margin-bottom:7px}
+@media(max-width:370px){main{padding-inline:12px}.grid button{font-size:14px;gap:6px;padding:0 7px}.grid svg{width:19px}.segment{width:64px}#connect{padding:0 10px}.level{gap:6px}}
+@media(min-width:800px){main{padding-top:36px;max-width:880px;display:grid;grid-template-columns:1fr 1fr;gap:18px 34px}header,#note,details{grid-column:1/-1}.power{margin:0;grid-column:1/-1}.hero{grid-column:1;align-self:start;position:sticky;top:12px}.controls{grid-column:2}canvas{height:280px}}
+#offline{border-top:1px solid #273347;margin-top:8px;padding-top:4px}
+#offline summary{color:#d4ddeb;justify-content:flex-start}
+#offline summary:after{margin-left:auto}
+#offline svg{color:#adb9ca}
+#offline[data-ready="yes"] svg{color:var(--mint)}
+#offline p{margin:6px 0 12px}
+#offline button{background:#203441;color:var(--mint);padding:0 16px;border-radius:15px;font-weight:600}
+#offline button:disabled{opacity:.65}
+#offline strong{color:#f3f6fc}
+#audioHint{color:#b9cad8;line-height:1.45;font-size:14px;margin:10px 4px}
+.grid button:last-child{line-height:1.15}
+#system{margin:22px 0 8px}
+#system p{font-size:14px;color:#b9cad8;line-height:1.45;margin:8px 0 14px}
+#system div{display:flex;gap:10px}
+#system button{flex:1;background:#182536;border-radius:14px;min-height:52px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+#system svg{width:19px;height:19px;stroke:var(--mint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#system button:disabled{opacity:.48}
+</style>
+<main>
+<header><div><h1>Chaospendel</h1><div id="state" role="status">Nicht verbunden</div></div>
+<button id="connect"><svg viewBox="0 0 24 24"><path d="m5 6 14 11-7 5V2l7 5L5 18"/></svg><span>Verbinden</span></button></header>
+<details id="setup"><summary>Auf dem Natel installieren</summary>
+<p><strong>Android</strong> · In Chrome im Menü ⋮ «Zum Startbildschirm hinzufügen» und «Installieren» wählen.</p>
+<button hidden id="installApp" style="padding:10px 16px;background:#85eed4;color:#090e17;border-radius:12px">App installieren</button>
+<p><strong>iPhone</strong> · Für Bluetooth <a href="https://apps.apple.com/ch/app/bluefy-web-ble-browser/id1492822055">Bluefy installieren</a>. Diese Adresse in Bluefy öffnen und dort als Lesezeichen speichern.</p>
+<button id="copyLink" style="padding:10px 16px;border:1px solid #85eed4;border-radius:12px">Adresse kopieren</button>
+<p><a href="https://github.com/DanielWaechter/Chaospendel">Anleitung, Hardware und Code</a></p></details>
+<div id="note" role="alert" hidden></div>
+<section class="hero"><canvas aria-label="Simulation des LED-Rings"></canvas><small id="caption"></small><h2></h2></section>
+<div class="controls">
+<section class="light"><div class="row"><label for="light">Helligkeit</label><output for="light"></output></div>
+<div class="stepper"><button aria-label="Dunkler" id="minus">−</button><input type="range" id="light" min="1" max="8" value="6" step="1"><button id="plus" aria-label="Heller">+</button></div></section>
+<section class="light"><div class="row"><label for="delay">Nachlaufzeit</label><output for="delay"></output></div>
+<div class="stepper"><button aria-label="Kürzer">−</button><input type="range" id="delay" min="1" max="12" value="2"><button aria-label="Länger">+</button></div></section>
+<section class="light"><div class="row"><label for="speed">Effekttempo</label><output for="speed"></output></div>
+<div class="stepper"><button aria-label="Langsamer">−</button><input type="range" id="speed" min="1" max="12" value="4" aria-describedby="timing"><button aria-label="Schneller">+</button></div>
+<small id="timing"></small></section>
+<section class="light"><div class="row"><label for="sleep">Ruhemodus nach</label><output for="sleep"></output></div>
+<div class="stepper"><button aria-label="Früher schlafen">−</button><input type="range" id="sleep" min="1" max="30" value="5" step="1" aria-describedby="sleepInfo"><button aria-label="Später schlafen">+</button></div>
+<small id="sleepInfo"></small></section>
+<h3>Lichtmodus</h3><div class="grid"></div>
+<p id="audioHint" hidden></p>
+</div>
+<section class="power" aria-label="Akku"><div class="row">
+<div class="level"><div class="segment" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="volt">–,–– V</b></div>
+<div style="text-align:right"><span id="charge">Akku</span><small id="stage">– von 7</small></div></div>
+<div class="times"><div><small>Bis zur LED-Sperre</small><b id="runtime">–</b></div>
+<div><small>Bis voll</small><b id="filltime">–</b></div></div>
+<label class="batOption"><input id="attached" autocomplete="off" type="checkbox">Akku seit dem Start an BAT+ und BAT−</label>
+<small id="forecast">Nur bestätigen, wenn der Akku am XIAO angeschlossen ist. Am FIT0471 allein ist keine Messung möglich.</small>
+<details id="history">
+<summary>Modulspeicher <span id="rate">– mV/h</span></summary>
+<div id="windowTools"><button data-hours="1" aria-pressed="false">1 h</button><button data-hours="6" aria-pressed="false">6 h</button><button data-hours="24" aria-pressed="true">24 h</button><button id="csv" disabled>CSV ↓</button></div>
+<svg id="plot" viewBox="0 0 328 130" role="img" aria-label="Akkuspannung in Volt" hidden></svg>
+<small id="extent"></small>
+<small id="trendNote">Zum Auslesen das Pendel verbinden.</small>
+</details>
+</section>
+<details><summary>Wie werden die Zeiten geschätzt?</summary>
+<p>Das Pendel speichert bis zu 24 Stunden im Arbeitsspeicher, auch bei geschlossener App. Pro Minute wird ein Mittelwert gespeichert. Neustart, Abschaltung bei kritischem Akkustand und Stromausfall löschen die Daten. Unter «Modulspeicher» kannst du den Zeitraum wählen und alle Werte als CSV sichern. Die Uhrzeiten beruhen auf der Uhr des Telefons beim Abruf.</p>
+<p>Nach fünf Minuten zeigt die App den mittleren Spannungstrend in Millivolt pro Stunde. Bei einem Wechsel des Ladesignals oder einer Messpause beginnt die Berechnung neu. Ein Plus bedeutet steigende Spannung. Die Steigung hängt auch von der LED-Last ab und gibt keinen Ladestrom an.</p>
+<p>Die App rechnet mit einem EREMIT 654060 mit 2000 mAh. Ein offener BAT-Anschluss kann plausible Spannungen und ein Ladesignal liefern. Der XIAO erkennt einen fehlenden Akku nicht zuverlässig. Beim Wechsel der Verkabelung zuerst alle Stromquellen trennen.</p>
+<p>Die Restlaufzeit gilt bis zur LED-Sperre bei 3,55 V. Sie geht davon aus, dass du das Pendel wie in den letzten Minuten weiternutzt. Beim Laden gilt sie ab dem Abstecken. Bei gesperrtem Ring erfolgt die Freigabe erst nach 10 Sekunden ab 3,75 V.</p>
+<p>Die App glättet die Spannung und schätzt den Verbrauch aus den LED-Farben, 15 mA Grundlast und 85 % Wandlerwirkungsgrad. Ab 30 Minuten im gleichen Ladezustand kann der Verlauf vom Modul die Schätzung korrigieren. Temperatur, Alter, Bewegung und Ladung beeinflussen die Spannung.</p>
+<p>Die Ladezeit setzt 100 mA Sollstrom und eine langsamere Schlussphase voraus. Der Laderegler kann nach rund 10 Stunden abschalten, bevor der Akku voll ist. Die App misst weder Strom noch Restkapazität.</p></details>
+<details id="offline">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18H6a5 5 0 0 1-.8-9.94A7 7 0 0 1 18.7 9a4.5 4.5 0 0 1-.2 9H17M9 15l3 3 4-5"/></svg><span id="offlineState" role="status">Offline-Speicher wird geprüft …</span></summary>
+<p id="offlineInfo"></p>
+<p id="bleInfo"></p>
+<button type="button" id="verify">Erneut prüfen</button>
+<p><strong>Auf dem iPhone testen</strong></p>
+<ol><li>Speichere diese Seite in Bluefy als Lesezeichen.</li>
+<li>Schalte WLAN und mobile Daten aus. Lass Bluetooth eingeschaltet.</li>
+<li>Schliesse den Tab und öffne das Lesezeichen in einem neuen Tab. Bewege das Pendel kurz und tippe auf «Verbinden».</li>
+<li>Wechsle den Modus und prüfe den echten LED-Ring. Schalte danach WLAN und mobile Daten wieder ein.</li></ol>
+<p>Wenn iOS oder Bluefy die gespeicherten Dateien löscht, öffne die Seite wieder mit Internet. Die App speichert keine Akkuwerte oder Bluetooth-Geräte im Offline-Speicher.</p>
+</details>
+<details><summary>Verbinden &amp; bedienen</summary>
+<ol><li>Andere Verbindungen in Bluefruit Connect trennen. Bluetooth zulassen. Auf Android Chrome verwenden, auf dem iPhone diese Seite in <a href="https://apps.apple.com/ch/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> öffnen.</li>
+<li>Das Pendel bewegen. Direkt danach «Verbinden» antippen und Chaospendel auswählen.</li>
+<li>Die Animation simuliert Bewegung und Schall. Die tempoabhängigen Modi am echten Pendel brauchen Bewegung. Nach dem Einschalten wartet das Pendel auf Bewegung.</li>
+<li>In «Schall weiss» und «Schall Regenbogen» bestimmt die Lautstärke das Licht auch im Stillstand. Der Helligkeitsregler begrenzt das Maximum. Bei leisen Geräuschen steigt die Empfindlichkeit in ruhiger Umgebung. In lauter Umgebung werden Ausschläge gedämpft. Der XIAO verarbeitet den Pegel lokal. Im Ruhemodus ist sein Mikrofon aus.</li>
+<li>«Ladesignal aktiv» bedeutet, dass externe Spannung anliegt und der Laderegler ein aktives Signal gibt. Der XIAO misst keinen Ladestrom. Die sieben Stufen schätzen den Akkustand. Bei getrenntem BAT-Anschluss sind die Werte ungültig.</li>
+<li>Nach der letzten Bewegung läuft das Licht noch 5 bis 60 Sekunden weiter und blendet dann aus. Die Vorschau simuliert dauernde Bewegung.</li>
+<li>Im Modus «Regenbogen-Kreis» bestimmt die Richtung in der senkrechten Pendelebene den Farbton. Eine ganze Umdrehung durchläuft alle Farben.</li>
+<li>Nach 1 bis 30 Minuten ohne Bewegung erlischt der Ring und die Bluetooth-Verbindung endet. Schall, Taster und App verlängern die Zeit nicht. Zum Wecken das Pendel bewegen und neu verbinden. Einstellungen und Spannungsverlauf bleiben im Ruhemodus erhalten.</li>
+<li>Nach einem Neustart startet das Pendel mit Tempo weiss, 75 % Helligkeit, 10 Sekunden Nachlauf, 1× Effekttempo und 5 Minuten bis zum Ruhemodus. Ein Puls dauert dann 5 Sekunden. Bei kritischem Akkustand hat der Tiefentladungsschutz Vorrang.</li></ol></details>
+<section id="system" aria-labelledby="systemTitle">
+<h3 id="systemTitle">Pendel steuern</h3>
+<p id="systemNote" role="status"></p>
+<div>
+<button id="restart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>Neustart</button>
+<button id="standby" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Standby</button>
+</div></section>
+</main>
+<script src="app.js"></script>
+</html>
