@@ -27,5 +27,4 @@ Ein kurzer Tastendruck am wachen Pendel wechselt den Modus. Fünf Sekunden gedr�
 
 ## Eigene Kopie
 
-Die Web-App liegt vollständig in docs und braucht keinen Build. Für GitHub Pages unter Settings → Pages «Deploy from a branch», KOBO und /docs wählen. Bei einer eigenen Adresse die Links und den QR-Code anpassen. Für einen lokalen Test im Ordner docs «python -m http.server 8000» starten und auf demselben Computer http://localhost:8000/ öffnen. Auf dem Natel die HTTPS-Adresse verwenden.
-
+Die Web-App liegt vollständig in docs und braucht keinen Build. Für GitHub Pages unter Settings → Pages «Deploy from a branch», main und /docs wählen. Bei einer eigenen Adresse die Links und den QR-Code anpassen. Für einen lokalen Test im Ordner docs «python -m http.server 8000» starten und auf demselben Computer http://localhost:8000/ öffnen. Auf dem Natel die HTTPS-Adresse verwenden.
